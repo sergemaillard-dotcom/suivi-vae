@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Formulaire de saisie VAE</title>
+<meta name="claude:search" content="Maquette interactive d'un formulaire de saisie pour le suivi des candidats en VAE. Le consultant remplit, écran par écran, l'entretien préalable, le financement, les séances d'accompagnement, le récapitulatif des étapes et les ressources, en mode parcours France VAE ou hors France VAE. Champs en listes, dates et cases à cocher, avec les indicateurs Qualiopi rattachés ; un écran liste les consultants.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Overpass:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fbfbf2,#0d1c24);--ink:light-dark(#13242e,#e8f0f2);--sea:light-dark(#bfe3ee,#16323e);--card:light-dark(#ffffff,#132a35);--line:light-dark(#d8ddd6,#2a4552);--mut:light-dark(#4d5f68,#9fb4bd);--acc:#d6127e;--brn:light-dark(#a8551b,#e0955a);--ok:light-dark(#1d7a4a,#5fd49a);--warn:light-dark(#b85c00,#ffb15c)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 Overpass,system-ui,sans-serif;overflow-x:clip}
+header{background:var(--sea);padding:22px max(4vw,16px) 0}
+h1{font-weight:800;font-size:clamp(28px,4.5vw,42px);line-height:1.05;margin:0 0 6px}
+.sub{margin:0 0 14px;color:var(--mut);max-width:70ch}
+.top{display:flex;flex-wrap:wrap;gap:12px;align-items:end;margin-bottom:16px}
+.top label{display:grid;gap:4px;font-size:14px;font-weight:600}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-left:auto}
+.chip{background:var(--card);border-radius:999px;padding:6px 12px;font-size:14px}
+.chip b{font-weight:800}
+nav{display:flex;gap:4px;overflow-x:auto}
+nav button{border:0;background:transparent;color:var(--ink);font:600 16px Overpass,sans-serif;padding:12px 16px;min-height:44px;border-radius:10px 10px 0 0;cursor:pointer;white-space:nowrap}
+nav button[aria-selected=true]{background:var(--bg);color:var(--acc)}
+main{padding:20px max(4vw,16px) 48px;max-width:1240px}
+.seg{display:inline-flex;background:var(--card);border-radius:10px;padding:3px;gap:3px;flex-wrap:wrap}
+.seg button{border:0;background:transparent;color:var(--ink);font:600 15px Overpass,sans-serif;padding:8px 12px;min-height:40px;border-radius:8px;cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+section{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px 18px;margin-bottom:16px}
+h2{font-size:20px;margin:0 0 12px;font-weight:800}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,260px),1fr));gap:14px 18px}
+.f{display:grid;gap:5px;align-content:start}
+.f>span{font-size:14px;font-weight:600;display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.ind{font-size:13px;font-weight:600;color:var(--acc);border:1px solid var(--acc);border-radius:6px;padding:0 6px}
+.src{font-size:13px;color:var(--brn)}
+input,select,textarea{font:16px Overpass,sans-serif;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:9px 10px;min-height:44px;width:100%}
+textarea{min-height:70px;resize:vertical}
+input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-visible{outline:3px solid var(--acc);outline-offset:1px}
+.ck{display:flex;align-items:center;gap:10px;min-height:44px;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:0 10px;cursor:pointer;font-size:15px}
+.ck input{width:22px;height:22px;min-height:0;accent-color:var(--acc)}
+.calc,.lock{min-height:44px;display:flex;align-items:center;padding:0 10px;border-radius:8px;background:light-dark(#eef1ea,#0f222b);color:var(--mut);font-weight:600}
+.lock::before{content:"Verrouillé · ";font-weight:400;font-size:13px;margin-right:4px}
+.miss input,.miss select,.miss .ck{border:2px solid var(--warn)}
+.note{font-size:14px;color:var(--mut);margin:0 0 12px}
+.btn{border:0;background:var(--acc);color:#fff;font:700 16px Overpass,sans-serif;padding:10px 18px;min-height:44px;border-radius:10px;cursor:pointer}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;padding:8px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:14px;color:var(--mut)}
+.steps{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.steps li{display:grid;grid-template-columns:28px minmax(0,1fr) auto;gap:10px;align-items:center;padding:8px 10px;border-radius:8px;background:var(--bg)}
+.dot{width:22px;height:22px;border-radius:50%;border:2px solid var(--line)}
+.done .dot{background:var(--ok);border-color:var(--ok)}
+.todo .dot{border-color:var(--warn);border-width:3px}
+.st{font-size:13px;text-align:right}
+.done .st{color:var(--ok)}.todo .st{color:var(--warn)}
+ol{margin:0 0 12px;padding-left:22px}ol li{margin-bottom:4px}.steps li{margin:0}
+.ex{font-size:13px;color:var(--mut);margin:8px 0 0}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal}.stack td:empty{display:none}.chips{margin-left:0}}
+@media(prefers-reduced-motion:no-preference){nav button,.seg button{transition:background .15s}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<header>
+<h1>Formulaire de saisie VAE</h1>
+<p class="sub">Maquette à essayer : un écran par onglet du futur classeur. Les champs à compléter passent en orange ; ceux que la plateforme France VAE trace déjà ne demandent qu'une case.</p>
+<div class="top">
+<label>Parcours du candidat<div class="seg" id="parc"><button type="button" data-p="fvae">France VAE</button><button type="button" data-p="hors">Hors France VAE</button></div></label>
+<div class="chips" id="chips"></div>
+</div>
+<nav id="tabs" role="tablist"></nav>
+</header>
+<main id="main"></main>
+<script>
+{
+const T=[["pre","Entretien préalable"],["fin","Financement"],["acc","Accompagnement"],["rec","Récapitulatif"],["res","Ressources"],["con","Consultants"]];
+const O={
+canal:["Téléphone","E-mail","Salon, réunion d'information","Prescripteur","Site web"],
+certif:["DEAES","Titre pro Assistant de vie aux familles","Licence pro","BTS MCO","Autre"],
+cert:["Ministère des Solidarités","Ministère du Travail","Université","Éducation nationale","Autre"],
+avis:["Favorable","Favorable sous réserve","Réorientation","Non faisable"],
+recev:["En attente","Recevable","Non recevable","Incomplet à compléter"],
+financeur:["CPF (EDOF)","France VAE","OPCO","Employeur","Transitions Pro","France Travail","Région","Autofinancement","Autre"],
+vol:["14 h","20 h","24 h","Autre"],
+accord:["En attente","Accordé","Refusé"],
+jury:["Oui","Non","Sans objet"],
+fact:["À facturer","Facturé","Payé"],
+duree:["0,5 h","1 h","1,5 h","2 h","2,5 h","3 h"],
+modal:["Présentiel","Distanciel","Téléphone","Atelier collectif"],
+type:["Mise en route","Repérage des expériences","Rédaction Livret 2","Relecture","Annexes","Préparation jury","Post-jury"],
+bloc:["Introduction et parcours","Bloc 1","Bloc 2","Bloc 3","Bloc 4","Conclusion, annexes"],
+avanc:["Brouillon","Relu","Validé"],
+atteint:["Oui","Partiel","Non"],
+resultat:["En attente","Validation totale","Validation partielle","Non validée"],
+source:["Notification du certificateur","Déclaration du candidat"],
+quest:["Non envoyé","Envoyé","Reçu"],
+abandon:["Pas d'abandon","Raisons personnelles","Raisons professionnelles","Financement","Difficulté d'écriture","Sans nouvelles après relances","Autre"],
+rtype:["Guide","Modèle à remplir","Vidéo","Site officiel","Référentiel","Texte réglementaire","FAQ"],
+rpub:["Candidats","Consultants","Les deux"],
+rstat:["Actif","À revoir","Archivé"],
+niveau:["Acquis","À renforcer","Non acquis"],
+consultants:["Consultant A","Consultant B","Consultant C"],
+amenag:["Aucun","Rythme des séances","Distanciel","Supports adaptés","Aide à l'écrit","Aménagement du jury à demander","Plusieurs"]
+};
+/* type: t texte, d date, c case, s liste, g boutons, k verrou, x calcul, v étape France VAE (case) / hors (date), h hors seulement */
+const F={
+pre:[["Identification",[
+["nom","Nom","t"],["prenom","Prénom","t"],["mail","E-mail","t",""],
+["consultant","Consultant","s","","consultants"],["certif","Certification visée","t"],["rncp","Code RNCP","t"],["cert","Certificateur","s","","cert"]]],
+["Premier contact",[
+["d_contact","Date du premier contact","d","4"],["refenv","Référentiel et fiche RNCP envoyés","c","3, 4"]]],
+["Faisabilité et recevabilité",[
+["rdv1","Date du 1er RDV pédagogique","d","4"],["posit","Positionnement","v","8"],["cv","Demande de CV","g","4",["Oui","Non"]],["c_ecr","Compétences écrites (évaluation à l'entrée)","s","8","niveau"],["c_ora","Compétences orales (évaluation à l'entrée)","s","8","niveau"],["c_info","Compétences informatiques (évaluation à l'entrée)","s","8","niveau"],["synth","Fiche de synthèse des expériences reçue","c","4"],["pi","Pièce d'identité reçue","c","4"],
+["avis","Avis de faisabilité","s","4","avis"],["livret1","Livret 1 signé et déposé","v","4, 5"],["recev","Recevabilité","s","4","recev"],["d_recev","Date de la recevabilité","d","4"],["copie","Copie de la recevabilité reçue","h","4"],
+["drive","Dossier Drive partagé avec le candidat","c","19"]]]],
+fin:[["Contractualisation",[
+["contrat","Contrat ou convention signé","c","5"],["d_debut","Début de l'accompagnement","d","5"],["d_fin","Fin (recevabilité + 1 an)","x","5"],
+["fjury","Frais de jury inclus au budget du bénéficiaire","s","","jury"],["fact","Alerte facturation : envoyer l'e-mail à la gestion","c",""]]]],
+rec:[["Suivi et relances",[
+["derniere","Dernière séance","x","11"],["cumul","Heures réalisées","x","10"],["rel7","Relance J+7","d","12"],["rel15","Relance J+15","d","12"],["d_cert","Demande au certificateur (conditions, calendrier)","d","16"]]],
+["Livret 2 et jury",[
+["l2full","Livret 2 final couvre tout le référentiel","c","7"],["depotl2","Dépôt du Livret 2","v","5"],["d_jury","Date du jury","d","5"],
+["resultat","Résultat","s","2, 5","resultat"],["source","Source du résultat","s","2, 3","source"],["postjury","RDV post-jury","d",""]]]]
+};
+const V={
+posit:["Auto-positionnement fait sur France VAE","Date du tableau d'adéquation"],
+livret1:["Dossier de faisabilité déposé sur France VAE","Date d'envoi du Livret 1 au certificateur"],
+depotl2:["Livret 2 déposé sur France VAE","Date d'envoi au certificateur"]
+};
+let S={tab:"pre",parc:"fvae",v:{num:"VAE-2026-014",nom:"Martin",prenom:"Claire",mail:"claire.martin@exemple.fr",consultant:"Consultant A",rdv1:"2026-09-15",certif:"DEAES",rncp:"RNCP36004",cert:"Ministère des Solidarités",
+d_contact:"2026-09-08",canal:"Téléphone",refenv:true,hand:"Non",posit:true,synth:true,pi:true,avis:"Favorable",livret1:true,recev:"Recevable",d_recev:"2026-10-20",drive:true,d_drive:"2026-10-22",
+financeur:"CPF (EDOF)",vol:"20 h",montant:"1800",d_devis:"2026-10-23",accord:"Accordé",d_accord:"2026-10-30",contrat:true,d_contrat:"2026-11-02",d_debut:"2026-11-05",quest:"Non envoyé",abandon:"Pas d'abandon"},
+se:[["2026-11-05","1,5 h","Présentiel","Mise en route","Introduction et parcours","Brouillon","Découverte du Livret 2, lecture du référentiel, consignes de rédaction","Oui","Rédiger l'introduction"],
+["2026-11-19","1,5 h","Distanciel","Rédaction Livret 2","Introduction et parcours","Relu","Relecture de l'introduction, présentation de la structure employeur","Oui","Rédiger la 1re situation"],
+["2026-12-03","1,5 h","Distanciel","Rédaction Livret 2","Bloc 1","Brouillon","Travail sur la 1re situation : pistes d'amélioration","Partiel","Faire le lien avec le référentiel"]],
+con:[["Consultant A","Salarié(e)","consultant.a@exemple.fr","Sans objet","Actif"],["Consultant B","Sous-traitant","consultant.b@exemple.fr","Oui","Actif"]],
+res:[["Site France VAE","Candidats","Site officiel","Actif"],["Modèle de fiche de synthèse des expériences","Candidats","Modèle à remplir","Actif"],["Guide de rédaction du Livret 2","Les deux","Guide","À revoir"]]};
+try{const k=localStorage.getItem("vae-form-v2");if(k)S=Object.assign(S,JSON.parse(k))}catch(e){}
+if(window.claude?.hot?.data?.v)S=window.claude.hot.data;
+window.claude?.hot?.snapshot?.(()=>S);
+if(S.con&&S.con[0]&&S.con[0].length===3)S.con=S.con.map(r=>[r[0],"",r[1],"",r[2]]);
+const save=()=>{try{localStorage.setItem("vae-form-v2",JSON.stringify(S))}catch(e){}};
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const fr=d=>d?d.split("-").reverse().join("/"):"";
+const hrs=s=>parseFloat(String(s).replace(",","."))||0;
+const fmtH=n=>String(n).replace(".",",")+" h";
+const calc={
+num:()=>S.v.num,
+d_fin:()=>{const d=S.v.d_recev;if(!d)return"Après la recevabilité";const[y,m,j]=d.split("-");return fr(`${+y+1}-${m}-${j}`)},
+derniere:()=>S.se.length?fr(S.se.map(s=>s[0]).sort().at(-1)):"Aucune",
+cumul:()=>fmtH(S.se.reduce((a,s)=>a+hrs(s[1]),0))
+};
+const isF=()=>S.parc==="fvae";
+const filled=(id,t)=>{const x=S.v[id];return t==="c"||t==="h"||(t==="v"&&isF())?x===true:!!x};
+const sel=(id,opts,val)=>`<select id="${id}" data-k="${id}"><option value="">Choisir…</option>${opts.map(o=>`<option${o===val?" selected":""}>${esc(o)}</option>`).join("")}</select>`;
+function field([id,lab,t,ind,o]){
+ if(t==="h"&&isF())return"";
+ const v=S.v[id];let html,src="";
+ if(t==="v"){src=isF()?"Tracé par France VAE":"À prouver dans le classeur";lab=V[id][isF()?0:1];
+  html=isF()?`<label class="ck"><input type="checkbox" id="${id}" data-k="${id}"${v===true?" checked":""}> Fait</label>`:`<input type="date" id="${id}" data-k="${id}" value="${typeof v==="string"?esc(v):""}">`}
+ else if(t==="t"||t==="n")html=`<input id="${id}" data-k="${id}" ${t==="n"?'inputmode="decimal"':""} value="${esc(v)}">`;
+ else if(t==="d")html=`<input type="date" id="${id}" data-k="${id}" value="${esc(v)}">`;
+ else if(t==="c"||t==="h")html=`<label class="ck"><input type="checkbox" id="${id}" data-k="${id}"${v?" checked":""}> Oui</label>`;
+ else if(t==="s")html=sel(id,O[o],v);
+ else if(t==="g")html=`<div class="seg">${o.map(x=>`<button type="button" data-g="${id}" data-val="${esc(x)}" aria-pressed="${x===v}">${esc(x)}</button>`).join("")}</div>`;
+ else if(t==="k")html=`<div class="lock">${esc(v)}</div>`;
+ else html=`<div class="calc">${esc(calc[id]())}</div>`;
+ const miss=!["k","x"].includes(t)&&!filled(id,t);
+ return`<div class="f${miss?" miss":""}"><span>${esc(lab)}${ind?`<em class="ind">Ind. ${ind}</em>`:""}${src?`<em class="src">${src}</em>`:""}</span>${html}</div>`;
+}
+const block=k=>F[k].map(([h,fs])=>`<section><h2>${h}</h2><div class="grid">${fs.map(field).join("")}</div></section>`+(h==="Contractualisation"&&S.v.fact===true?factMail():"")).join("");
+const steps=()=>{const v=S.v,f=isF(),h=S.v.vol;const L=[
+["Premier contact",!!v.d_contact,"Classeur"],["1er RDV pédagogique",!!v.rdv1,"Classeur"],["Positionnement",f?v.posit===true:!!v.posit,f?"France VAE":"Classeur"],
+["Livret 1 déposé",f?v.livret1===true:!!v.livret1,f?"France VAE":"Classeur"],["Recevabilité",v.recev==="Recevable",f?"France VAE":"Classeur"],["Financement et contrat",!!v.contrat,"Classeur"],
+["Ressources, Drive partagé",!!v.drive,"Classeur"],["Contact certificateur",!!v.d_cert,"Classeur"],["Séances Livret 2",S.se.length>0,"Classeur"],
+["Dépôt du Livret 2",f?v.depotl2===true:!!v.depotl2,f?"France VAE":"Classeur"],
+["Jury et résultat",!!v.resultat&&v.resultat!=="En attente",f?"France VAE":"Classeur"],["RDV post-jury",!!v.postjury,"Classeur"]];
+let first=true;return`<ol class="steps">${L.map(([n,ok,s],i)=>{let c=ok?"done":first?(first=false,"todo"):"";return`<li class="${c}"><i class="dot"></i><span>${i+1}. ${n} <span class="src">· ${s}</span></span><span class="st">${ok?"Fait":c?"Prochaine étape":"À venir"}</span></li>`}).join("")}</ol>`};
+const statut=()=>{const v=S.v;if(v.abandon&&v.abandon!=="Pas d'abandon")return"Abandon";if(v.resultat&&v.resultat!=="En attente")return"Terminé";if(v.d_jury)return"Jury";if(S.se.length)return"En accompagnement";if(v.recev==="Recevable")return"En attente de financement";return"Préalable"};
+function seance(){const se=[...S.se].sort((a,b)=>a[0]<b[0]?-1:1);let c=0;
+return`<section><h2>Nouvelle séance</h2><p class="note">Une ligne par séance. Le cumul d'heures se calcule seul.</p><div class="grid">
+<div class="f"><span>Date<em class="ind">Ind. 11</em></span><input type="date" id="s_d"></div>
+<div class="f"><span>Durée<em class="ind">Ind. 10</em></span>${sel("s_du",O.duree,"1,5 h")}</div>
+<div class="f"><span>Modalité<em class="ind">Ind. 10</em></span>${sel("s_mo",O.modal,"")}</div>
+<div class="f" style="grid-column:1/-1"><span>Contenu de la séance (court)</span><textarea id="s_co"></textarea></div>
+<div class="f"><span>Objectif atteint<em class="ind">Ind. 11</em></span>${sel("s_oa",O.atteint,"")}</div>
+<div class="f"><span>Actions pour la suite</span><input id="s_ac"></div>
+<div class="f"><span>Prochaine séance<em class="ind">Ind. 12</em></span><input type="date" id="s_pr"></div>
+<div class="f"><span>Émargement signé<em class="ind">Ind. 10</em></span><label class="ck"><input type="checkbox" id="s_em"> Oui</label></div>
+</div><p><button class="btn" id="addse" type="button">Enregistrer la séance</button></p></section>
+<section><h2>Journal des séances</h2><div class="scroll"><table class="stack"><thead><tr><th>Date</th><th>Durée</th><th>Cumul</th><th>Modalité</th><th>Contenu</th><th>Atteint</th><th>Suite</th></tr></thead><tbody>
+${se.map(s=>{c+=hrs(s[1]);return`<tr><td>${fr(s[0])}</td><td>${esc(s[1])}</td><td>${fmtH(c)}</td><td>${esc(s[2])}</td><td>${esc(s[6])}</td><td>${esc(s[7])}</td><td>${esc(s[8])}</td></tr>`}).join("")}
+</tbody></table></div></section>`}
+function ress(){return`<section><h2>Ajouter une ressource</h2><p class="note">Fichier séparé du suivi, sans donnée candidat. Les candidats le consultent en lecture seule.</p><div class="grid">
+<div class="f"><span>Titre</span><input id="r_ti"></div>
+<div class="f"><span>Public</span>${sel("r_pu",O.rpub,"Candidats")}</div>
+<div class="f"><span>Étape du parcours</span>${sel("r_et",["Premier contact","Faisabilité","Financement","Séances Livret 2","Préparation au jury","Post-jury","Toutes"],"")}</div>
+<div class="f"><span>Type</span>${sel("r_ty",O.rtype,"")}</div>
+<div class="f"><span>Lien (Drive ou web)</span><input id="r_li" inputmode="url"></div>
+<div class="f"><span>Indicateur Qualiopi</span>${sel("r_in",["17","19","23","26"],"19")}</div>
+</div><p><button class="btn" id="addres" type="button">Ajouter</button></p></section>
+<section><h2>Ressources en ligne</h2><div class="scroll"><table class="stack"><thead><tr><th>Titre</th><th>Public</th><th>Type</th></tr></thead><tbody>${S.res.map(r=>`<tr>${r.slice(0,3).map(x=>`<td>${esc(x)}</td>`).join("")}</tr>`).join("")}</tbody></table></div></section>`}
+function cons(){S.con=S.con||[];return`<section><h2>Ajouter un consultant</h2><p class="note">Onglet Listes du fichier de suivi. Il alimente la liste « Consultant » de l'affectation, et l'e-mail sert à l'envoi automatique du questionnaire handicap.</p><div class="grid">
+<div class="f"><span>Nom et prénom</span><input id="c_no"></div>
+<div class="f"><span>Statut</span>${sel("c_sa",["Salarié(e)","Sous-traitant"],"Sous-traitant")}</div>
+<div class="f"><span>E-mail</span><input id="c_em" type="email" inputmode="email"></div>
+<div class="f"><span>Charte qualité sous-traitant signée<em class="ind">Ind. 27</em></span>${sel("c_ch",["Oui","Non","Sans objet"],"")}</div>
+<div class="f"><span>Téléphone</span><input id="c_te" inputmode="tel"></div>
+<div class="f"><span>Lien de son fichier de suivi</span><input id="c_li" inputmode="url"></div>
+<div class="f"><span>Actif</span>${sel("c_st",["Actif","Inactif"],"Actif")}</div>
+</div><p><button class="btn" id="addcon" type="button">Ajouter</button></p></section>
+<section><h2>Consultants</h2><div class="scroll"><table class="stack"><thead><tr><th>Nom</th><th>Statut</th><th>E-mail</th><th>Charte (ind. 27)</th><th>Actif</th></tr></thead><tbody>${S.con.map(r=>`<tr>${r.map(x=>`<td>${esc(x)}</td>`).join("")}</tr>`).join("")}</tbody></table></div><p class="ex">Consultants fictifs, pour l'exemple.</p></section>`}
+const factMail=()=>`<section><h2>E-mail à la gestion</h2><p class="note">Apparaît parce que la case est cochée. Dans le classeur, cocher la case envoie cet e-mail à l’adresse de facturation (onglet Paramètres), une seule fois par dossier.</p>
+<div class="calc" style="display:block;padding:12px;font-weight:400"><b>Objet :</b> À facturer, VAE de ${esc(S.v.prenom)} ${esc(S.v.nom)}<br><b>Message :</b> Le dossier de ${esc(S.v.prenom)} ${esc(S.v.nom)} (${esc(S.v.certif)}), suivi par ${esc(S.v.consultant)}, est à facturer. Accompagnement du ${fr(S.v.d_debut)||"?"} au ${calc.d_fin()}. Frais de jury inclus au budget du bénéficiaire : ${esc(S.v.fjury)||"non renseigné"}.</div></section>`;
+const $=id=>document.getElementById(id);
+function render(){
+ document.querySelectorAll("#parc button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.p===S.parc));
+ $("tabs").innerHTML=T.map(([k,n])=>`<button role="tab" data-t="${k}" aria-selected="${k===S.tab}">${n}</button>`).join("");
+ $("chips").innerHTML=`<span class="chip">${esc(S.v.prenom)} ${esc(S.v.nom)}</span><span class="chip">Statut <b>${statut()}</b></span><span class="chip">Heures <b>${esc(calc.cumul())}</b></span>`;
+ const t=S.tab;
+ $("main").innerHTML=t==="con"?cons():t==="acc"?seance():t==="res"?ress():t==="rec"?`<section><h2>Étapes du parcours</h2><p class="note">Calculé à partir des autres écrans. La source indique où se trouve la preuve pour l'audit.</p>${steps()}</section>${block("rec")}`:block(t)+(t==="pre"?`<p class="ex">Candidat fictif, pour l'exemple.</p>`:"");
+}
+document.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;
+ if(b.dataset.t){S.tab=b.dataset.t}
+ else if(b.dataset.p){S.parc=b.dataset.p;if(S.parc==="fvae"&&!S.v.source)S.v.source="Notification du certificateur"}
+ else if(b.dataset.g){S.v[b.dataset.g]=b.dataset.val}
+ else if(b.id==="addse"){const g=i=>$(i).value;if(!g("s_d")){$("s_d").focus();return}S.se.push([g("s_d"),g("s_du"),g("s_mo"),"","","",g("s_co"),g("s_oa"),g("s_ac")])}
+ else if(b.id==="copyq"){navigator.clipboard?.writeText(QT).then(()=>{$("copyok").textContent="Copié"},()=>{$("copyok").textContent="Copie refusée par le navigateur"});return}
+ else if(b.id==="addcon"){if(!$("c_no").value){$("c_no").focus();return}S.con=S.con||[];S.con.push([$("c_no").value,$("c_sa").value,$("c_em").value,$("c_ch").value,$("c_st").value])}
+ else if(b.id==="addres"){if(!$("r_ti").value){$("r_ti").focus();return}S.res.push([$("r_ti").value,$("r_pu").value,$("r_ty").value])}
+ else return;
+ save();render()});
+document.addEventListener("change",e=>{const k=e.target.dataset.k;if(!k)return;S.v[k]=e.target.type==="checkbox"?e.target.checked:e.target.value;save();const id=e.target.id;render();const n=$(id);if(n&&n.type!=="checkbox")n.focus()});
+render();
+}
+</script>
+</body>
+</html>
